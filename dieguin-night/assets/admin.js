@@ -82,7 +82,7 @@ function render(docs) {
     const count = invite.count ?? null;
     invited += invite.max;
     if (count !== null) answered++;
-    if (count === 0) no++;
+    if (count !== null) no += invite.max - count; // people on an answered pass who are not coming
     if (count > 0) people += count;
 
     const answer =
