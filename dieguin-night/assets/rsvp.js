@@ -1,3 +1,9 @@
+---
+# Jekyll front matter: lets the import below carry the build version, so a new
+# publish never runs a firebase.js the browser cached from the last one.
+layout: null
+sitemap: false
+---
 // Guest page: reads the invitation named by ?i=<code> and saves how many are going.
 
 import {
@@ -6,7 +12,7 @@ import {
   updateDoc,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
-import { db, CODE_RE, answerLabel } from "./firebase.js";
+import { db, CODE_RE, answerLabel } from "./firebase.js?v={{ site.time | date: '%s' }}";
 
 const $ = (id) => document.getElementById(id);
 const code = new URLSearchParams(location.search).get("i") || "";

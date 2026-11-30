@@ -1,3 +1,9 @@
+---
+# Jekyll front matter: lets the import below carry the build version, so a new
+# publish never runs a firebase.js the browser cached from the last one.
+layout: null
+sitemap: false
+---
 // Admin page: Diego signs in with Google, creates one invitation per guest (name + how
 // many people it admits), copies or sends each guest's link, and sees the answers live.
 // The Firestore rules only let the admin email list, create, edit or delete invitations.
@@ -21,7 +27,7 @@ import {
   setDoc,
   updateDoc,
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
-import { app, db, emulator, ADMIN_EMAIL, inviteLink, slug } from "./firebase.js";
+import { app, db, emulator, ADMIN_EMAIL, inviteLink, slug } from "./firebase.js?v={{ site.time | date: '%s' }}";
 
 const $ = (id) => document.getElementById(id);
 const auth = getAuth(app);
