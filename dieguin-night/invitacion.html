@@ -13,12 +13,12 @@ sitemap: false
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ultra&amp;family=Shrikhand&amp;family=Courier+Prime:ital,wght@0,400;0,700;1,400&amp;display=swap">
-<link rel="stylesheet" href="assets/styles.css">
-<link rel="stylesheet" href="assets/admin.css">
-<link rel="stylesheet" href="assets/invitacion.css">
+<link rel="stylesheet" href="assets/styles.css?v={{ site.time | date: '%s' }}">
+<link rel="stylesheet" href="assets/admin.css?v={{ site.time | date: '%s' }}">
+<link rel="stylesheet" href="assets/invitacion.css?v={{ site.time | date: '%s' }}">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script type="module" src="assets/invitacion.js"></script>
+<script type="module" src="assets/invitacion.js?v={{ site.time | date: '%s' }}"></script>
 </head>
 <body class="invite-page">
 <main class="invite-shell">
