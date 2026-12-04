@@ -35,6 +35,7 @@ if (emulator) connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnin
 
 let unsubscribe = null;
 let current = []; // the invitations on screen, oldest first
+let renaming = null; // { code, value } while a name is being edited; survives live re-renders
 
 // ---------- links ----------
 
@@ -152,14 +153,24 @@ function render(docs) {
       }
     });
 
+    const renameBtn = el("button", { type: "button", className: "chip", textContent: "Cambiar nombre" });
+    renameBtn.addEventListener("click", () => {
+      renaming = { code, value: invite.name };
+      render(current);
+      document.querySelector(".rename input")?.select(); // typing replaces the old name
+    });
+
+    const nameNode =
+      renaming && renaming.code === code ? renameForm(code, invite) : el("p", { className: "guest-name", textContent: invite.name });
+
     list.append(
       el("li", { className: "guest-row" }, [
         el("div", { className: "guest-main" }, [
-          el("p", { className: "guest-name", textContent: invite.name }),
+          nameNode,
           el("p", { className: answerClass, textContent: answer }),
         ]),
         el("label", { className: "guest-max" }, ["Admite", maxInput]),
-        el("div", { className: "guest-actions" }, [cardLink, copyBtn, waLink, openLink, delBtn]),
+        el("div", { className: "guest-actions" }, [cardLink, copyBtn, waLink, openLink, renameBtn, delBtn]),
       ]),
     );
   }
@@ -171,6 +182,41 @@ function render(docs) {
   $("s-answered").textContent = `${answered}/${docs.length}`;
   $("s-pending").textContent = String(docs.length - answered);
   $("s-no").textContent = String(no);
+}
+
+// Inline form that renames an invitation. Its link and code stay the same.
+function renameForm(code, invite) {
+  const input = el("input", { type: "text", maxLength: 80, required: true, value: renaming.value, autocomplete: "off" });
+  input.setAttribute("aria-label", `Nuevo nombre para ${invite.name}`);
+  input.addEventListener("input", () => (renaming.value = input.value));
+  const save = el("button", { type: "submit", className: "chip", textContent: "Guardar" });
+  const cancel = el("button", { type: "button", className: "chip", textContent: "Cancelar" });
+  cancel.addEventListener("click", () => {
+    renaming = null;
+    render(current);
+  });
+  const form = el("form", { className: "rename" }, [input, save, cancel]);
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const name = input.value.trim().replace(/\s+/g, " ");
+    if (!name) return;
+    if (name === invite.name) {
+      renaming = null;
+      render(current);
+      return;
+    }
+    save.disabled = true;
+    try {
+      await updateDoc(doc(db, "rsvp", code), { name });
+      renaming = null;
+      render(current); // the live snapshot may have redrawn the form before the write finished
+    } catch (err) {
+      console.error(err);
+      save.disabled = false;
+      alert("No se pudo cambiar el nombre.");
+    }
+  });
+  return form;
 }
 
 async function changeMax(code, invite, input) {
