@@ -202,6 +202,31 @@ function render(docs) {
       document.querySelector(".rename input")?.select(); // typing replaces the old name
     });
 
+    // Clears the answer (back to "Sin responder"), e.g. after a mistaken confirmation.
+    // Two clicks instead of confirm(): the second within 5 s does it.
+    const resetBtn = el("button", { type: "button", className: "chip", textContent: "Quitar respuesta", hidden: count === null });
+    let armed = null;
+    resetBtn.addEventListener("click", async () => {
+      if (!armed) {
+        resetBtn.textContent = "¿Seguro? Toca otra vez";
+        armed = setTimeout(() => {
+          armed = null;
+          resetBtn.textContent = "Quitar respuesta";
+        }, 5000);
+        return;
+      }
+      clearTimeout(armed);
+      resetBtn.disabled = true;
+      try {
+        await updateDoc(doc(db, "rsvp", code), { count: null, updatedAt: null });
+      } catch (err) {
+        console.error(err);
+        resetBtn.disabled = false;
+        resetBtn.textContent = "No se pudo, intenta otra vez";
+        armed = null;
+      }
+    });
+
     const nameNode =
       renaming && renaming.code === code ? renameForm(code, invite) : el("p", { className: "guest-name", textContent: invite.name });
 
@@ -212,7 +237,7 @@ function render(docs) {
           el("p", { className: answerClass, textContent: answer }),
         ]),
         el("label", { className: "guest-max" }, ["Admite", maxInput]),
-        el("div", { className: "guest-actions" }, [cardLink, copyBtn, waLink, openLink, renameBtn, delBtn]),
+        el("div", { className: "guest-actions" }, [cardLink, copyBtn, waLink, openLink, renameBtn, resetBtn, delBtn]),
       ]),
     );
   }
