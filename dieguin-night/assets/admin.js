@@ -72,11 +72,41 @@ function el(tag, props = {}, children = []) {
   return node;
 }
 
+// ---------- filter and order ----------
+
+const SHOW = { all: () => true, yes: (c) => c > 0, pending: (c) => c === null, no: (c) => c === 0 };
+const view = { show: "all", order: "created" };
+try {
+  const saved = JSON.parse(localStorage.getItem("dieguin-admin-view") || "{}");
+  if (saved.show in SHOW) view.show = saved.show;
+  if (saved.order === "answered") view.order = "answered";
+} catch {}
+$("show").value = view.show;
+$("order").value = view.order;
+for (const key of ["show", "order"]) {
+  $(key).addEventListener("change", () => {
+    view[key] = $(key).value;
+    try {
+      localStorage.setItem("dieguin-admin-view", JSON.stringify(view));
+    } catch {}
+    render(current);
+  });
+}
+
+const answeredAt = (invite) => invite.updatedAt?.toMillis?.() ?? 0;
+const WHEN = new Intl.DateTimeFormat("es-BO", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
+// The rows to draw: the chosen answers, oldest invitation first or latest answer first.
+function visible(docs) {
+  const rows = docs.filter((snap) => SHOW[view.show](snap.data().count ?? null));
+  if (view.order === "answered") rows.sort((a, b) => answeredAt(b.data()) - answeredAt(a.data()));
+  return rows;
+}
+
 function render(docs) {
   current = docs;
   const list = $("guests");
   list.replaceChildren();
-  $("empty").hidden = docs.length > 0;
 
   let people = 0;
   let answered = 0;
@@ -85,15 +115,27 @@ function render(docs) {
 
   for (const snap of docs) {
     const invite = snap.data();
-    const code = snap.id;
     const count = invite.count ?? null;
     invited += invite.max;
     if (count !== null) answered++;
     if (count !== null) no += invite.max - count; // people on an answered pass who are not coming
     if (count > 0) people += count;
+  }
 
+  const rows = visible(docs);
+  $("view").hidden = docs.length === 0;
+  $("view-count").textContent = view.show === "all" ? "" : `${rows.length} de ${docs.length} pases`;
+  $("empty").hidden = rows.length > 0;
+  $("empty").textContent = docs.length === 0 ? "Todavía no hay invitaciones." : "Ningún pase con esa respuesta.";
+
+  for (const snap of rows) {
+    const invite = snap.data();
+    const code = snap.id;
+    const count = invite.count ?? null;
+
+    const when = count !== null && invite.updatedAt ? ` · ${WHEN.format(invite.updatedAt.toDate())}` : "";
     const answer =
-      count === null ? "Sin responder" : count === 0 ? "No va" : `Confirmó: ${count} de ${invite.max}`;
+      (count === null ? "Sin responder" : count === 0 ? "No va" : `Confirmó: ${count} de ${invite.max}`) + when;
     const answerClass = "guest-answer" + (count === null ? "" : count === 0 ? " no" : " yes");
 
     const maxInput = el("input", {
