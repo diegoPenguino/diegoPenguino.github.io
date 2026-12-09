@@ -76,6 +76,25 @@ sitemap: false
         <button type="button" class="chip" id="zip" hidden>Descargar todas las imágenes (ZIP)</button>
       </div>
       <p class="status" id="zip-status" role="status"></p>
+      <div class="view" id="view" hidden>
+        <label class="field">
+          <span>Mostrar</span>
+          <select id="show">
+            <option value="all">Todos</option>
+            <option value="yes">Confirmados (van)</option>
+            <option value="pending">Sin responder</option>
+            <option value="no">No van</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Orden</span>
+          <select id="order">
+            <option value="created">Como los agregué</option>
+            <option value="answered">Última respuesta primero</option>
+          </select>
+        </label>
+        <p class="view-count" id="view-count" aria-live="polite"></p>
+      </div>
       <p class="empty" id="empty">Todavía no hay invitaciones.</p>
       <ul class="guests" id="guests"></ul>
     </section>
