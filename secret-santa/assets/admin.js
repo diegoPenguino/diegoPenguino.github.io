@@ -55,12 +55,17 @@ function clearError() {
 // ---------- state: who is in, who has looked ----------
 
 function renderState() {
+  // Once there is a draw, the button goes away: a second draw would change what people saw.
+  $("preview").hidden = !!summary;
+  $("draw").hidden = !!summary;
+  $("already").hidden = !summary;
   if (!summary) {
     $("state").textContent = "Todavía no hay sorteo este año.";
     $("seen").hidden = true;
     return;
   }
   const when = summary.drawnAt?.toDate?.().toLocaleString("es-BO", { dateStyle: "long", timeStyle: "short" }) ?? "hace un momento";
+  $("already").textContent = `Esto ya fue sorteado (${when}). No hay que volver a sortear.`;
   const looked = PEOPLE.filter((p) => seenIds.has(p.id)).length;
   $("state").textContent = `Ya vieron su resultado ${looked} de ${PEOPLE.length} (sorteo del ${when}).`;
   $("seen").replaceChildren(
@@ -102,19 +107,18 @@ const RULES = { year: YEAR, history: HISTORY };
 
 $("draw").addEventListener("click", async () => {
   clearError();
-  if (summary) {
-    const again = confirm(
-      `Ya hay un sorteo de ${Y}. Si sorteas de nuevo, el anterior se borra y a cada uno le puede tocar otra persona. ¿Seguir?`,
-    );
-    if (!again) return;
-  }
+  if (summary) return; // already drawn; the button is hidden anyway
   $("draw").disabled = true;
+  // Check again right before writing, in case the draw was made from another tab.
+  if ((await getDoc(yearDoc())).exists()) {
+    await loadState();
+    $("draw").disabled = false;
+    return;
+  }
   try {
     const idOf = new Map(PEOPLE.map((p) => [p.name, p.id]));
     const pairs = drawCircle([...idOf.keys()], forbiddenPairs(RULES));
     const batch = writeBatch(db);
-    // A redo: forget who had already looked.
-    for (const d of (await getDocs(seenCol())).docs) batch.delete(d.ref);
     for (const { giver, recipient } of pairs) {
       batch.set(doc(assignments(), idOf.get(giver)), {
         name: giver,
