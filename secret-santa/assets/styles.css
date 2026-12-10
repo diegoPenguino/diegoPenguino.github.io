@@ -198,3 +198,7 @@ body {
 }
 
 .note.emu { color: var(--red-dark); font-weight: 600; }
+
+a.link { text-align: center; width: fit-content; display: flex; align-items: center; }
+.link.light { color: var(--paper); opacity: .85; }
+.link.light:hover { opacity: 1; }

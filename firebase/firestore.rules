@@ -15,10 +15,10 @@ rules_version = '2';
 //   botLimits/{uid}                      { lastSaveAt }  (rate limit, never readable)
 //   rsvp/{code}                          { name, max, count, createdAt, updatedAt }
 //                                        code is the 12-character secret in the guest's link
-//   secretSanta/{year}                   { drawnAt }  (admin only)
+//   secretSanta/{year}                   { drawnAt }  (public)
 //   secretSanta/{year}/assignments/{id}  { name, giftTo, year, createdAt }
 //                                        id is the SHA-256 (hex) of the participant's email
-//   secretSanta/{year}/seen/{id}         { at }  (the first time they opened their result)
+//   secretSanta/{year}/seen/{id}         { at }  (public: the first time they opened their result)
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -221,9 +221,11 @@ service cloud.firestore {
         && d.createdAt == request.time;
     }
 
-    // { drawnAt }: when this year's draw was made. Admin only.
+    // { drawnAt }: when this year's draw was made. Anyone can read it (the public
+    // transparency page); only the admin writes it.
     match /secretSanta/{year} {
-      allow read, delete: if isAdmin();
+      allow read: if true;
+      allow delete: if isAdmin();
       allow create, update: if isAdmin()
         && santaYear(year)
         && request.resource.data.keys().hasOnly(['drawnAt'])
@@ -238,9 +240,11 @@ service cloud.firestore {
     }
 
     // { at }: written once by each person the first time they open their result, so the
-    // admin page can show who has already looked. It never says what they saw.
+    // admin page and the public transparency page can show who has already looked.
+    // Anyone can read it: it never says what they saw.
     match /secretSanta/{year}/seen/{id} {
-      allow read, delete: if isAdmin();
+      allow read: if true;
+      allow delete: if isAdmin();
       allow create: if santaYear(year)
         && isPerson(id)
         && exists(/databases/$(database)/documents/secretSanta/$(year)/assignments/$(id))

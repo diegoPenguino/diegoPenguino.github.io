@@ -401,23 +401,26 @@ describe("Secret Santa", () => {
     await assertSucceeds(deleteDoc(mine(admin())));
   });
 
-  test("the draw summary is admin only", async () => {
+  test("anyone reads when the draw was made; only the admin writes it", async () => {
     await assertFails(setDoc(doc(ana(), "secretSanta", YEAR), { drawnAt: serverTimestamp() }));
     await assertFails(setDoc(doc(admin(), "secretSanta", YEAR), { drawnAt: serverTimestamp(), emails: [ANA] }));
     await assertSucceeds(setDoc(doc(admin(), "secretSanta", YEAR), { drawnAt: serverTimestamp() }));
-    await assertFails(getDoc(doc(ana(), "secretSanta", YEAR)));
+    await assertSucceeds(getDoc(doc(anon(), "secretSanta", YEAR)));
     await assertSucceeds(getDoc(doc(admin(), "secretSanta", YEAR)));
+    await assertFails(deleteDoc(doc(anon(), "secretSanta", YEAR)));
   });
 
-  test("a participant marks once that they looked; only the admin reads it", async () => {
+  test("a participant marks once that they looked; anyone reads who looked", async () => {
     const seen = (db, id = ID) => doc(db, "secretSanta", YEAR, "seen", id);
     await assertFails(setDoc(seen(ana()), { at: serverTimestamp() })); // no result yet
     await seedAssignment();
     await assertFails(setDoc(seen(ana()), { at: secondsAgo(5) }));
     await assertSucceeds(setDoc(seen(ana()), { at: serverTimestamp() }));
     await assertFails(setDoc(seen(ana()), { at: serverTimestamp() })); // only once
-    await assertFails(getDoc(seen(ana())));
-    await assertSucceeds(getDocs(collection(admin(), "secretSanta", YEAR, "seen")));
+    await assertSucceeds(getDoc(seen(ana())));
+    await assertSucceeds(getDocs(collection(anon(), "secretSanta", YEAR, "seen")));
+    await assertFails(deleteDoc(seen(anon())));
+    await assertFails(setDoc(seen(anon()), { at: serverTimestamp() }));
     await assertFails(setDoc(seen(ana(), BETO), { at: serverTimestamp() }));
   });
 });
