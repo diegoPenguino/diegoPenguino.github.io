@@ -18,6 +18,7 @@ export const PEOPLE = [
   { name: "Jorge", id: "2d10018394fc9433cfb8963e120ddf9e8993b8765ce3b7b3dfe4683617b9201b" },
   { name: "Jen", id: "9c716817793089e523663205a5e0d94c713edc7b9b0df329167417d02caf5291" },
   { name: "Pierola", id: "715732d442e1f980190d49ff46374d72e8df48188c3a081a4dcab5c4a2768f63" },
+  { name: "Brenda", id: "ff57bf5c9636c71c6cb91a070600884204de70357fa0a0aef80690b7c1901268" },
 ];
 
 // Who gave to whom: nobody repeats a recipient from these years.
