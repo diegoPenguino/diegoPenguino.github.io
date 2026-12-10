@@ -1,0 +1,60 @@
+---
+layout: null
+sitemap: false
+---
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Santa secreto · Transparencia</title>
+<meta name="description" content="Cuándo se hizo el sorteo, cómo funciona y quién ya vio su resultado.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#173a2e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&amp;family=Karla:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="assets/styles.css?v={{ site.time | date: '%s' }}">
+<link rel="stylesheet" href="assets/admin.css?v={{ site.time | date: '%s' }}">
+<script defer src="assets/fotos.js?v={{ site.time | date: '%s' }}"></script>
+<script type="module" src="assets/transparencia.js?v={{ site.time | date: '%s' }}"></script>
+</head>
+<body>
+<main class="wrap wide">
+  <header class="head">
+    <h1 class="title">Santa <em>secreto</em></h1>
+  </header>
+
+  <article class="tag">
+    <span class="hole" aria-hidden="true"></span>
+
+    <section class="stack block" aria-labelledby="state-title">
+      <h2 class="sec" id="state-title">El sorteo</h2>
+      <p id="state">Cargando…</p>
+    </section>
+
+    <section class="stack block" aria-labelledby="seen-title">
+      <h2 class="sec" id="seen-title">Quién ya vio su resultado</h2>
+      <p class="note" id="seen-count"></p>
+      <ul class="seen" id="seen"></ul>
+      <p class="note">Esta lista se actualiza sola. Solo dice quién ya entró, nunca qué le tocó.</p>
+    </section>
+
+    <section class="stack block" aria-labelledby="rules-title">
+      <h2 class="sec" id="rules-title">Cómo funciona</h2>
+      <ul class="rules">
+        <li>Participan <b id="people-count"></b>: <span id="people"></span>.</li>
+        <li>Todos quedan en <b>un solo círculo</b>: A le regala a B, B a C, y así hasta volver a A. Nadie le regala a quien le regala, y no se forman grupitos.</li>
+        <li><b>Nadie repite</b> a quien le regaló en <span id="years"></span>.</li>
+        <li>El sorteo se hizo <b>una sola vez</b> y no se puede volver a hacer desde la página.</li>
+        <li>Cada uno entra con su correo y <b>solo puede ver su propio resultado</b>. Diego tampoco puede ver el de los demás: la base de datos no se lo deja leer hasta el <span id="reveal"></span>.</li>
+      </ul>
+    </section>
+
+    <p id="error" class="error" role="alert" hidden></p>
+    <a class="link" href="./">Ver a quién le regalo</a>
+  </article>
+</main>
+</body>
+</html>
