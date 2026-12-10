@@ -1,6 +1,7 @@
 // Tests for firestore.rules. Run from firebase/ with `npm test`, which starts the
 // Firestore emulator, runs these files with node --test, and stops it.
 
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { after, before, beforeEach, describe, test } from "node:test";
 import {
@@ -341,5 +342,82 @@ describe("rsvp", () => {
     await assertFails(deleteDoc(doc(anon(), "rsvp", CODE12)));
     await assertFails(deleteDoc(doc(as("ana"), "rsvp", CODE12)));
     await assertSucceeds(deleteDoc(doc(admin(), "rsvp", CODE12)));
+  });
+});
+
+describe("Secret Santa", () => {
+  const YEAR = "2026";
+  const ANA = "ana@example.com";
+  const ID = createHash("sha256").update(ANA).digest("hex");
+  const BETO = createHash("sha256").update("beto@example.com").digest("hex");
+  const admin = () => as("diego", { email: ADMIN_EMAIL, email_verified: true });
+  const ana = (fields = {}) => as("ana", { email: ANA, email_verified: true, ...fields });
+  const assignment = (fields = {}) => ({
+    name: "Ana",
+    giftTo: "Beto",
+    year: 2026,
+    createdAt: serverTimestamp(),
+    ...fields,
+  });
+  const mine = (db, id = ID, year = YEAR) => doc(db, "secretSanta", year, "assignments", id);
+  const seedAssignment = (id = ID, year = YEAR) =>
+    seed(`secretSanta/${year}/assignments/${id}`, { name: "Ana", giftTo: "Beto", year: Number(year), createdAt: secondsAgo(5) });
+
+  test("a participant reads their own result, by verified email in any case", async () => {
+    await seedAssignment();
+    await assertSucceeds(getDoc(mine(ana())));
+    await assertSucceeds(getDoc(mine(ana({ email: "Ana@Example.com" }))));
+  });
+
+  test("an unverified email, another person or nobody cannot read it", async () => {
+    await seedAssignment();
+    await assertFails(getDoc(mine(ana({ email_verified: false }))));
+    await assertFails(getDoc(mine(as("beto", { email: "beto@example.com", email_verified: true }))));
+    await assertFails(getDoc(mine(anon())));
+  });
+
+  test("nobody lists the results before December 26, not even the admin", async () => {
+    await seedAssignment();
+    await assertFails(getDocs(collection(ana(), "secretSanta", YEAR, "assignments")));
+    await assertFails(getDocs(collection(admin(), "secretSanta", YEAR, "assignments")));
+    await assertFails(getDoc(mine(admin())));
+  });
+
+  test("after December 26 of that year the admin reads the whole draw", async () => {
+    await seedAssignment(ID, "2025");
+    await assertSucceeds(getDocs(collection(admin(), "secretSanta", "2025", "assignments")));
+    await assertSucceeds(getDoc(mine(admin(), ID, "2025")));
+    await assertFails(getDocs(collection(ana(), "secretSanta", "2025", "assignments")));
+  });
+
+  test("only the admin writes the draw, with valid fields", async () => {
+    await assertFails(setDoc(mine(ana()), assignment()));
+    await assertSucceeds(setDoc(mine(admin()), assignment()));
+    await assertSucceeds(setDoc(mine(admin()), assignment({ giftTo: "Caro" })));
+    await assertFails(setDoc(mine(admin()), assignment({ giftTo: "Ana" })));
+    await assertFails(setDoc(mine(admin()), assignment({ year: 2025 })));
+    await assertFails(setDoc(mine(admin()), assignment({ extra: 1 })));
+    await assertFails(setDoc(mine(admin(), ID, "abcd"), assignment()));
+    await assertSucceeds(deleteDoc(mine(admin())));
+  });
+
+  test("the draw summary is admin only", async () => {
+    await assertFails(setDoc(doc(ana(), "secretSanta", YEAR), { drawnAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(admin(), "secretSanta", YEAR), { drawnAt: serverTimestamp(), emails: [ANA] }));
+    await assertSucceeds(setDoc(doc(admin(), "secretSanta", YEAR), { drawnAt: serverTimestamp() }));
+    await assertFails(getDoc(doc(ana(), "secretSanta", YEAR)));
+    await assertSucceeds(getDoc(doc(admin(), "secretSanta", YEAR)));
+  });
+
+  test("a participant marks once that they looked; only the admin reads it", async () => {
+    const seen = (db, id = ID) => doc(db, "secretSanta", YEAR, "seen", id);
+    await assertFails(setDoc(seen(ana()), { at: serverTimestamp() })); // no result yet
+    await seedAssignment();
+    await assertFails(setDoc(seen(ana()), { at: secondsAgo(5) }));
+    await assertSucceeds(setDoc(seen(ana()), { at: serverTimestamp() }));
+    await assertFails(setDoc(seen(ana()), { at: serverTimestamp() })); // only once
+    await assertFails(getDoc(seen(ana())));
+    await assertSucceeds(getDocs(collection(admin(), "secretSanta", YEAR, "seen")));
+    await assertFails(setDoc(seen(ana(), BETO), { at: serverTimestamp() }));
   });
 });

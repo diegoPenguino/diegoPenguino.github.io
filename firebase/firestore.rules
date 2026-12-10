@@ -1,8 +1,9 @@
 rules_version = '2';
 
 // Blog comments for penguino.space, the bots people upload to Domain Expansion
-// (https://penguino.space/Domain-Expansion/), and the RSVPs for Dieguin Night
-// (https://penguino.space/dieguin-night/).
+// (https://penguino.space/Domain-Expansion/), the RSVPs for Dieguin Night
+// (https://penguino.space/dieguin-night/) and the Secret Santa draw
+// (https://penguino.space/secret-santa/).
 // Paste this into Firebase console -> Firestore -> Rules, or deploy with
 // `firebase deploy --only firestore:rules` from the firebase/ folder.
 //
@@ -14,6 +15,10 @@ rules_version = '2';
 //   botLimits/{uid}                      { lastSaveAt }  (rate limit, never readable)
 //   rsvp/{code}                          { name, max, count, createdAt, updatedAt }
 //                                        code is the 12-character secret in the guest's link
+//   secretSanta/{year}                   { drawnAt }  (admin only)
+//   secretSanta/{year}/assignments/{id}  { name, giftTo, year, createdAt }
+//                                        id is the SHA-256 (hex) of the participant's email
+//   secretSanta/{year}/seen/{id}         { at }  (the first time they opened their result)
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -181,6 +186,67 @@ service cloud.firestore {
           && request.resource.data.updatedAt == request.time);
 
       allow delete: if isAdmin();
+    }
+
+    // ---------- Secret Santa ----------
+    // The admin page runs the draw in Diego's browser and writes one document per person,
+    // whose id is the SHA-256 of that person's email in lowercase, so no email is stored or
+    // published. A participant signs in with a link sent
+    // to their email and can read only their own document. The admin writes the draw but
+    // cannot read anyone else's until December 26 of that year, so Diego plays too; after
+    // that the whole draw is readable and kept for next year's rules.
+
+    function santaYear(year) {
+      return year.matches('^20[0-9]{2}$');
+    }
+
+    function revealed(year) {
+      return request.time >= timestamp.date(int(year), 12, 26);
+    }
+
+    function isPerson(id) {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && hashing.sha256(request.auth.token.email.lower()).toHexString().lower() == id;
+    }
+
+    function validAssignment(year) {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['name', 'giftTo', 'year', 'createdAt'])
+        && d.keys().hasAll(['name', 'giftTo', 'year', 'createdAt'])
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 40
+        && d.giftTo is string && d.giftTo.size() >= 1 && d.giftTo.size() <= 40
+        && d.giftTo != d.name
+        && d.year == int(year)
+        && d.createdAt == request.time;
+    }
+
+    // { drawnAt }: when this year's draw was made. Admin only.
+    match /secretSanta/{year} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin()
+        && santaYear(year)
+        && request.resource.data.keys().hasOnly(['drawnAt'])
+        && request.resource.data.drawnAt == request.time;
+    }
+
+    match /secretSanta/{year}/assignments/{id} {
+      allow get: if santaYear(year) && (isPerson(id) || (isAdmin() && revealed(year)));
+      allow list: if isAdmin() && santaYear(year) && revealed(year);
+      allow create, update: if isAdmin() && santaYear(year) && validAssignment(year);
+      allow delete: if isAdmin();
+    }
+
+    // { at }: written once by each person the first time they open their result, so the
+    // admin page can show who has already looked. It never says what they saw.
+    match /secretSanta/{year}/seen/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if santaYear(year)
+        && isPerson(id)
+        && exists(/databases/$(database)/documents/secretSanta/$(year)/assignments/$(id))
+        && request.resource.data.keys().hasOnly(['at'])
+        && request.resource.data.at == request.time;
+      allow update: if false;
     }
 
     match /{document=**} {
