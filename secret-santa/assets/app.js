@@ -9,10 +9,12 @@ sitemap: false
 // The Firestore rules let each person read only the document named after their own email's hash.
 
 import {
+  GoogleAuthProvider,
   isSignInWithEmailLink,
   onAuthStateChanged,
   sendSignInLinkToEmail,
   signInWithEmailLink,
+  signInWithPopup,
   signOut,
 } from "https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
 import {
@@ -47,9 +49,29 @@ const ERRORS = {
   "auth/expired-action-code": "Ese enlace venció. Pide uno nuevo.",
   "auth/too-many-requests": "Demasiados intentos. Espera unos minutos y vuelve a probar.",
   "auth/network-request-failed": "No hay conexión. Revisa tu internet y vuelve a probar.",
-  "auth/quota-exceeded": "Se mandaron demasiados enlaces hoy. Prueba mañana o escríbele a Diego.",
+  "auth/quota-exceeded": "Se mandaron demasiados enlaces hoy. Entra con Google, o prueba mañana.",
+  "auth/popup-blocked": "El navegador bloqueó la ventana de Google. Permite las ventanas emergentes y vuelve a probar.",
 };
 const explain = (e) => ERRORS[e?.code] ?? "Algo salió mal. Vuelve a probar en un rato.";
+
+// ---------- signing in with Google ----------
+
+$("google").addEventListener("click", async () => {
+  $("error").hidden = true;
+  $("google").disabled = true;
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" }); // let them pick the right account
+  try {
+    await signInWithPopup(auth, provider); // onAuthStateChanged takes it from here
+  } catch (e) {
+    if (!["auth/popup-closed-by-user", "auth/cancelled-popup-request"].includes(e?.code)) {
+      console.error(e);
+      fail(explain(e));
+    }
+  } finally {
+    $("google").disabled = false;
+  }
+});
 
 // ---------- asking for the link ----------
 
