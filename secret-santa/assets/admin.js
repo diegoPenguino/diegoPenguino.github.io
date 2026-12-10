@@ -119,6 +119,8 @@ $("draw").addEventListener("click", async () => {
     const idOf = new Map(PEOPLE.map((p) => [p.name, p.id]));
     const pairs = drawCircle([...idOf.keys()], forbiddenPairs(RULES));
     const batch = writeBatch(db);
+    // A new draw after the old one was deleted: who had looked saw the old result.
+    for (const d of (await getDocs(seenCol())).docs) batch.delete(d.ref);
     for (const { giver, recipient } of pairs) {
       batch.set(doc(assignments(), idOf.get(giver)), {
         name: giver,

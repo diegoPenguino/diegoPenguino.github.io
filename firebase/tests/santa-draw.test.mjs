@@ -9,10 +9,10 @@ import { HISTORY, PEOPLE, YEAR } from "../../secret-santa/assets/people.js";
 const NAMES = PEOPLE.map((p) => p.name);
 
 describe("Secret Santa draw", () => {
-  test("the fixed participants are 11 different people with valid ids", () => {
-    assert.equal(PEOPLE.length, 11);
-    assert.equal(new Set(NAMES).size, 11);
-    assert.equal(new Set(PEOPLE.map((p) => p.id)).size, 11);
+  test("the fixed participants are 12 different people with valid ids", () => {
+    assert.equal(PEOPLE.length, 12);
+    assert.equal(new Set(NAMES).size, 12);
+    assert.equal(new Set(PEOPLE.map((p) => p.id)).size, 12);
     for (const p of PEOPLE) assert.match(p.id, /^[0-9a-f]{64}$/);
     for (const y of Object.keys(HISTORY)) {
       for (const [g, r] of Object.entries(HISTORY[y])) {
@@ -28,7 +28,7 @@ describe("Secret Santa draw", () => {
       assert.equal(pairs.length, NAMES.length);
       assert.deepEqual(new Set(pairs.map((p) => p.recipient)), new Set(NAMES));
       const to = Object.fromEntries(pairs.map((p) => [p.giver, p.recipient]));
-      // Following the arrows from anyone visits all 11 before coming back.
+      // Following the arrows from anyone visits everyone before coming back.
       let at = NAMES[0];
       for (let i = 1; i < NAMES.length; i++) {
         at = to[at];
