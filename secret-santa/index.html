@@ -1,0 +1,86 @@
+---
+layout: null
+sitemap: false
+---
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Santa secreto 2026</title>
+<meta name="description" content="Entra con tu correo y descubre a quién le regalas este año.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#173a2e">
+<meta property="og:title" content="Santa secreto 2026">
+<meta property="og:description" content="Entra con tu correo y descubre a quién le regalas este año.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&amp;family=Karla:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="assets/styles.css?v={{ site.time | date: '%s' }}">
+<script defer src="assets/fotos.js?v={{ site.time | date: '%s' }}"></script>
+<script type="module" src="assets/app.js?v={{ site.time | date: '%s' }}"></script>
+</head>
+<body>
+<main class="wrap">
+  <header class="head">
+    <h1 class="title">Santa <em>secreto</em></h1>
+  </header>
+
+  <article class="tag" aria-live="polite">
+    <span class="hole" aria-hidden="true"></span>
+
+    <section id="loading">
+      <p class="lead">Un momento…</p>
+    </section>
+
+    <form id="ask" class="stack" hidden>
+      <p class="lead">Entra con tu correo y te mandamos un enlace para ver a quién le regalas este año.</p>
+      <label class="field">
+        <span>Tu correo</span>
+        <input id="email" type="email" autocomplete="email" inputmode="email" required>
+      </label>
+      <button class="btn" id="send" type="submit">Enviar enlace</button>
+      <p class="note">Usa el mismo correo al que te llegaron los sorteos de años pasados.</p>
+    </form>
+
+    <section id="sent" class="stack" hidden>
+      <p class="lead">Listo. Te mandamos un enlace a <b id="sent-to"></b>.</p>
+      <p class="note">Ábrelo en este mismo teléfono o computadora. Si no lo ves en unos minutos, revisa en spam o en promociones.</p>
+      <p class="note emu" id="emu-note" hidden>Modo de prueba: no se envió ningún correo de verdad. El enlace está en la terminal de los emuladores.</p>
+      <button class="btn ghost" id="again" type="button">Usar otro correo</button>
+    </section>
+
+    <form id="confirm" class="stack" hidden>
+      <p class="lead">Abriste el enlace en otro navegador. Escribe otra vez tu correo para entrar.</p>
+      <label class="field">
+        <span>Tu correo</span>
+        <input id="confirm-email" type="email" autocomplete="email" inputmode="email" required>
+      </label>
+      <button class="btn" type="submit">Entrar</button>
+    </form>
+
+    <section id="sealed" class="stack" hidden>
+      <p class="lead">Hola, <b class="who" id="giver"></b>.</p>
+      <p>Tu nombre salió en el sorteo de este año. Ábrelo cuando nadie esté mirando tu pantalla.</p>
+      <button class="btn seal" id="open" type="button">Abrir</button>
+    </section>
+
+    <section id="result" class="stack" hidden>
+      <p class="lead">Este año le regalas a</p>
+      <p class="recipient" id="recipient"></p>
+      <p class="note">No se lo cuentes a nadie. Puedes volver a esta página cuando quieras para revisarlo.</p>
+    </section>
+
+    <section id="missing" class="stack" hidden>
+      <p class="lead">No encontramos <b id="missing-email"></b> en el sorteo de este año.</p>
+      <p class="note">Puede que el sorteo aún no se haya hecho, o que estés con otro correo. Si crees que es un error, escríbele a Diego.</p>
+    </section>
+
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <button class="link" id="signout" type="button" hidden>Salir</button>
+  </article>
+</main>
+</body>
+</html>

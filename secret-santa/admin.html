@@ -1,0 +1,78 @@
+---
+layout: null
+sitemap: false
+---
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Santa secreto · Panel</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#173a2e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%81%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&amp;family=Karla:wght@400;600&amp;display=swap">
+<link rel="stylesheet" href="assets/styles.css?v={{ site.time | date: '%s' }}">
+<link rel="stylesheet" href="assets/admin.css?v={{ site.time | date: '%s' }}">
+<script defer src="assets/fotos.js?v={{ site.time | date: '%s' }}"></script>
+<script type="module" src="assets/admin.js?v={{ site.time | date: '%s' }}"></script>
+</head>
+<body>
+<main class="wrap wide">
+  <header class="head">
+    <p class="edition" id="year-label">Panel</p>
+    <h1 class="title">Santa <em>secreto</em></h1>
+  </header>
+
+  <article class="tag">
+    <span class="hole" aria-hidden="true"></span>
+
+    <section id="out" class="stack" hidden>
+      <p class="lead">Entra con tu cuenta de Google de administrador.</p>
+      <button class="btn" id="signin" type="button">Entrar con Google</button>
+    </section>
+
+    <section id="denied" class="stack" hidden>
+      <p class="lead">Esta cuenta no administra el sorteo.</p>
+      <p class="note">Si buscas a quién le regalas, entra en <a id="home-link" href="./">la página del sorteo</a>.</p>
+    </section>
+
+    <div id="in" hidden>
+      <section class="stack block" aria-labelledby="state-title">
+        <h2 class="sec" id="state-title">Estado</h2>
+        <p id="state">Cargando…</p>
+        <ul class="seen" id="seen" hidden></ul>
+      </section>
+
+      <section class="stack block" aria-labelledby="draw-title">
+        <h2 class="sec" id="draw-title">Sortear</h2>
+        <div id="preview" class="preview"></div>
+        <button class="btn" id="draw" type="button">Sortear y guardar</button>
+        <p id="drawn" class="ok" role="status" hidden></p>
+      </section>
+
+      <section class="stack block" aria-labelledby="share-title">
+        <h2 class="sec" id="share-title">Avisar al grupo</h2>
+        <p class="message" id="message"></p>
+        <div class="row">
+          <button class="btn ghost" id="copy" type="button">Copiar mensaje</button>
+          <a class="btn ghost" id="whatsapp" target="_blank" rel="noopener">Abrir en WhatsApp</a>
+        </div>
+      </section>
+
+      <section class="stack block" aria-labelledby="reveal-title">
+        <h2 class="sec" id="reveal-title">Resultado completo</h2>
+        <p class="note" id="reveal-note"></p>
+        <button class="btn ghost" id="reveal" type="button" hidden>Ver quién le regaló a quién</button>
+        <pre class="history" id="history" hidden></pre>
+      </section>
+
+      <p id="error" class="error" role="alert" hidden></p>
+      <button class="link" id="signout" type="button">Salir</button>
+    </div>
+  </article>
+</main>
+</body>
+</html>

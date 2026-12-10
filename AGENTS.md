@@ -66,6 +66,7 @@ browser at desktop and mobile widths.
 | Other pages | `links.md`, `something.md`, `404.html` | Generic `page` layout |
 | Standalone pages | `full_rank.html`, `ranking1.html` | Own HTML and styles; not part of the design |
 | Dieguin Night RSVP | `dieguin-night/` | Birthday party invitations (Dec 2026), own HTML/CSS/JS in the party's ticket style, not the site design. `index.html?i=<code>` is a guest's pass and RSVP; `invitacion.html?i=<code>` is their invitation card with a QR to that page, downloadable as a 1080x1920 PNG (qrcode-generator and html2canvas from cdnjs); `admin.html` is Diego's panel (one or many invitations at a time, and a ZIP with every card as PNG through jszip from cdnjs). Front matter is only `layout: null` and `sitemap: false`, also on the three entry scripts (`admin.js`, `rsvp.js`, `invitacion.js`): every local CSS/JS URL, and their import of `firebase.js`, ends in `?v={{ site.time | date: '%s' }}` because Pages lets browsers cache files for 10 minutes and a new HTML page must never run an old script. See "Comments" below |
+| Secret Santa | `secret-santa/` | Santa secreto with friends (2026 draw), at `/secret-santa/`. Own HTML/CSS/JS in a gift-tag style, not the site design. `index.html`: a participant signs in with a Firebase email link (no password) and opens the name they drew. `admin.html`: Diego signs in with Google and presses one button; the draw runs in the browser (`assets/draw.js`: one single circle, nobody repeats a recipient from the last two years) and is saved without being shown. Participants, year and past draws are fixed in `assets/people.js`, where each person is a name plus the SHA-256 of their lowercase email (no emails in the repo). `assets/fotos.js` shows the group's photos (`assets/fotos/*.webp`) as polaroids that come and go in the background, never over the tag. Same `?v=` cache busting as Dieguin Night. See "Comments" below |
 | Cacho score sheet | `cacho/` | Paper-style score sheet for the Bolivian dice game cacho (Alalay), at `/cacho/`. Own HTML/CSS/JS, not the site design; one tic-tac-toe grid per player plus two grandes, dormida, panza de oro and palitos (bad throws, drawn in tallies of five and derived from the scores). State lives only in the browser (`localStorage` key `cacho-hoja-v1`). Front matter is only `layout: null` |
 | Images | `assets/img/` (project thumbnails in `assets/img/projects/`) | Layouts render images through `_includes/img.html`, which serves a `.webp` twin when it exists next to the JPG/PNG (keep the original for share images). Make one with `cwebp -q 78 in.jpg -o in.webp`, resized to about 1000-1200px wide. Pass `priority=true` only for the main image above the fold; the rest load lazily |
 | SEO | `_includes/head.html`, `_includes/structured-data.html` | Share image = `share-img`, project thumbnail, or a post's first image; JSON-LD BlogPosting/Person |
@@ -93,6 +94,13 @@ Cloud Firestore, called straight from the browser (no server). The SDK loads onl
   guest's link carries and `count` is `null` until they answer. Anyone with the code reads that one
   document and sets `count` from 0 to `max`; only `admin-email` lists, creates, edits or deletes.
   The pages talk to the emulators when opened on localhost with `?emulator` in the URL.
+- It also stores the Secret Santa draw (`secret-santa/`): `secretSanta/{year}` `{drawnAt}` (admin only),
+  `secretSanta/{year}/assignments/{id}` `{name, giftTo, year, createdAt}` with the SHA-256 (hex) of the
+  participant's lowercase email as id, and `secretSanta/{year}/seen/{id}` `{at}`. A signed-in person
+  whose verified email hashes to that id reads only their own assignment; only `admin-email` writes the draw, and it
+  cannot read anyone's assignment until December 26 of that year. Sign-in uses the Email link
+  (passwordless) provider of Firebase Authentication, which must be enabled in the console.
+  `firebase/tests/santa-draw.test.mjs` tests the draw with the fixed participants.
 - `firebase/tests/` checks the rules against the Firestore emulator; CI runs it on every PR. Run it
   before publishing a change: `cd firebase && npm ci && npm test` (needs Java: `brew install openjdk@21`,
   on the PATH as `/opt/homebrew/opt/openjdk@21/bin`).
