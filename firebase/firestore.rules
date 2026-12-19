@@ -175,15 +175,11 @@ service cloud.firestore {
         && request.resource.data.updatedAt == null;
 
       // The admin can change the name, the max, or reset the answer.
-      // A guest can only set count (0..max) and stamp updatedAt.
-      allow update: if (isAdmin()
+      // Guests used to set count (0..max) and stamp updatedAt; Diego closed the RSVPs on
+      // 18 Dec 2026, so now only the admin can change an answer.
+      allow update: if isAdmin()
           && validInvite()
-          && request.resource.data.createdAt == resource.data.createdAt)
-        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['count', 'updatedAt'])
-          && request.resource.data.count is int
-          && request.resource.data.count >= 0
-          && request.resource.data.count <= resource.data.max
-          && request.resource.data.updatedAt == request.time);
+          && request.resource.data.createdAt == resource.data.createdAt;
 
       allow delete: if isAdmin();
     }

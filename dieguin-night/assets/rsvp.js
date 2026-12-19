@@ -5,6 +5,8 @@ layout: null
 sitemap: false
 ---
 // Guest page: reads the invitation named by ?i=<code> and saves how many are going.
+// Since 18 Dec 2026 the RSVPs are closed (Firestore rules no longer let guests write):
+// the page only shows the answer the guest already gave.
 
 import {
   doc,
@@ -16,6 +18,8 @@ import { db, CODE_RE, answerLabel } from "./firebase.js?v={{ site.time | date: '
 
 const $ = (id) => document.getElementById(id);
 const code = new URLSearchParams(location.search).get("i") || "";
+
+const CLOSED = true;
 
 let invite = null;
 
@@ -51,13 +55,16 @@ function renderDone() {
   const c = invite.count;
   if (c === 0) {
     $("done-big").textContent = "Qué pena.";
-    $("done-small").textContent = "Gracias por avisar. Si cambias de idea, aquí mismo puedes confirmar.";
+    $("done-small").textContent = CLOSED
+      ? "Gracias por avisar."
+      : "Gracias por avisar. Si cambias de idea, aquí mismo puedes confirmar.";
   } else {
     $("done-big").textContent = "¡Confirmado!";
     $("done-small").textContent =
       c === 1 ? "Anotamos 1 persona. Te esperamos el sábado 19." : `Anotamos ${c} personas. Los esperamos el sábado 19.`;
   }
   $("form").hidden = true;
+  $("change").hidden = CLOSED;
   $("done").hidden = false;
 }
 
@@ -90,6 +97,16 @@ async function load() {
   $("guest-row").hidden = false;
   $("kicker").textContent = `Pase personal · Admite ${invite.max}`;
   showStatus("");
+  if (CLOSED) {
+    $("rsvp-title").textContent = "Confirmaciones cerradas";
+    $("form").hidden = true;
+    if (invite.count === null || invite.count === undefined) {
+      showStatus("Ya no se reciben respuestas. Si tienes alguna duda, escríbele a Diego.");
+    } else {
+      renderDone();
+    }
+    return;
+  }
   if (invite.count === null || invite.count === undefined) showForm();
   else renderDone();
 }

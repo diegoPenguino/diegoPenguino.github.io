@@ -299,31 +299,19 @@ describe("rsvp", () => {
     await assertSucceeds(getDocs(collection(admin(), "rsvp")));
   });
 
-  test("a guest can answer from 0 up to the max, and change the answer", async () => {
+  test("the RSVPs are closed: a guest can no longer answer or change the answer", async () => {
     await seedInvite();
-    await assertSucceeds(answer(anon(), 3));
-    await assertSucceeds(answer(anon(), 1));
-    await assertSucceeds(answer(anon(), 0));
-  });
-
-  test("a guest cannot answer more than the max, a negative or a non-integer", async () => {
-    await seedInvite();
-    await assertFails(answer(anon(), 4));
-    await assertFails(answer(anon(), -1));
-    await assertFails(answer(anon(), 1.5));
-    await assertFails(answer(anon(), "3"));
+    await assertFails(answer(anon(), 3));
+    await assertFails(answer(anon(), 0));
+    await seedInvite({ count: 2, updatedAt: secondsAgo(5) });
+    await assertFails(answer(anon(), 1));
+    await assertFails(answer(as("ana"), 1));
   });
 
   test("a guest cannot change the name or the max", async () => {
     await seedInvite();
     await assertFails(updateDoc(doc(anon(), "rsvp", CODE12), { max: 10 }));
-    await assertFails(updateDoc(doc(anon(), "rsvp", CODE12), { max: 10, count: 8, updatedAt: serverTimestamp() }));
     await assertFails(updateDoc(doc(anon(), "rsvp", CODE12), { name: "Otra persona" }));
-  });
-
-  test("the answer time must come from the server", async () => {
-    await seedInvite();
-    await assertFails(updateDoc(doc(anon(), "rsvp", CODE12), { count: 2, updatedAt: secondsAgo(5) }));
   });
 
   test("a guest cannot answer an invitation that does not exist", async () => {
@@ -334,6 +322,7 @@ describe("rsvp", () => {
     await seedInvite({ count: 2, updatedAt: secondsAgo(5) });
     await assertSucceeds(updateDoc(doc(admin(), "rsvp", CODE12), { max: 5 }));
     await assertSucceeds(updateDoc(doc(admin(), "rsvp", CODE12), { count: null, updatedAt: null }));
+    await assertSucceeds(updateDoc(doc(admin(), "rsvp", CODE12), { count: 1, updatedAt: serverTimestamp() }));
     await assertFails(updateDoc(doc(admin(), "rsvp", CODE12), { createdAt: secondsAgo(1) }));
   });
 
